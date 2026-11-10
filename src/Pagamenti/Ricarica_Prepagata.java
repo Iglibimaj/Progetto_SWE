@@ -8,8 +8,9 @@ public class Ricarica_Prepagata implements Transazione{
     private int ID_carta;
     private String nome_beneficiario;
     private float importo;
+    private LocalDateTime data;
 
-    Ricarica_Prepagata(Conto conto, int Id_carta, String nome_beneficiario, float importo){
+    public boolean ricarica_prepagata(Conto conto,Movimenti movimenti, int Id_carta, String nome_beneficiario, float importo){
         this.ID_carta=Id_carta;
         this.nome_beneficiario=nome_beneficiario;
         this.importo=importo;
