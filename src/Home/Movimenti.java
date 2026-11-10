@@ -1,11 +1,12 @@
 package Home;
-import Pagamenti.Bonifico;
-import Pagamenti.Ricarica_Prepagata;
-import Pagamenti.Ricarica_Telefonica;
-
+import java.util.List;
 import java.util.ArrayList;
+import java.util.Collections;
 
 public class Movimenti {
-    ArrayList<Bonifico> lista=new ArrayList<>();
+    private final List<Transazione> lista=new ArrayList<>();
 
-}
+    public void aggiungi(Transazione transazione){lista.add(transazione);}
+
+    public List<Transazione> getLista(){return Collections.unmodifiableList(lista); }
+    }

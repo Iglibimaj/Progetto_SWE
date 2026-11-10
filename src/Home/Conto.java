@@ -1,7 +1,6 @@
 package Home;
-import Home.Movimenti;
-import Menu.*;
-import Pagamenti.Bonifico;
+import java.time.LocalDateTime;
+import java.util.Objects;
 
 public class Conto {
     private float saldo;
@@ -10,7 +9,7 @@ public class Conto {
     private String IBAN;
     private String filiale;
 
-    Conto(float saldo, String nome, String cognome, String IBAN, String filiale) {
+    public Conto(float saldo, String nome, String cognome, String IBAN, String filiale) {
         this.saldo = saldo;
         this.Cognome=cognome;
         this.Nome=nome;
@@ -38,20 +37,24 @@ public class Conto {
 
     public String getCognome(){ return Cognome; }
 
-    public boolean addebita(Movimenti movimenti, Bonifico bonifico, float importo) {
-        if (importo <= 0 || importo > saldo) {
+    public String getIBAN(){return IBAN;}
+
+    public String getFiliale(){return filiale;}
+
+    public boolean addebita(Movimenti movimenti, Transazione transazione, float importo) {
+        Objects.requireNonNull(movimenti,"movimenti");
+        Objects.requireNonNull(transazione,"transazione");
+
+        if (importo <= 0) {
             System.out.println("Valore per l'importo minore di zero");
             return false;
         } else if (importo > saldo) {
             System.out.println("Valore per l'importo maggire del saldo attuale");
             return false;
         }
-
-        movimenti.lista.add();
-
         saldo -= importo;
+        transazione.registra(LocalDateTime.now(),importo);
+        movimenti.aggiungi(transazione);
         return true;
     }
-
-
 }

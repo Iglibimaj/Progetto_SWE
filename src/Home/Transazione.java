@@ -1,5 +1,8 @@
 package Home;
+import java.time.LocalDateTime;
 
-public class Transazione {
-    Transazione(){}
-}
+public interface Transazione {
+    LocalDateTime getData();
+    float getImporto();
+    void registra(LocalDateTime data, float importo);}
+

@@ -1,7 +1,10 @@
 package Pagamenti;
 import Home.Conto;
+import Home.Movimenti;
+import Home.Transazione;
+import java.time.LocalDateTime;
 
-public class Ricarica_Prepagata {
+public class Ricarica_Prepagata implements Transazione{
     private int ID_carta;
     private String nome_beneficiario;
     private float importo;
@@ -10,8 +13,15 @@ public class Ricarica_Prepagata {
         this.ID_carta=Id_carta;
         this.nome_beneficiario=nome_beneficiario;
         this.importo=importo;
+        return conto.addebita(movimenti,this,importo);
     }
-    public void ricarica_prepagata(Conto conto, int ID_carta, String nome_beneficiario, float importo) {
-        conto.addebita(importo);
+    @Override
+    public LocalDateTime getData(){return data;}
+    @Override
+    public float getImporto(){return importo;}
+    @Override
+    public void registra(LocalDateTime data, float importo){
+        this.data=data;
+        this.importo=importo;
     }
 }
