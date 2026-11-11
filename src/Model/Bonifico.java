@@ -1,7 +1,5 @@
-package Pagamenti;
-import Home.Conto;
-import Home.Movimenti;
-import Home.Transazione;
+package Model;
+
 import java.time.LocalDateTime;
 
 public class Bonifico implements Transazione{

@@ -1,5 +1,5 @@
 package Menu;
-import Home.Conto;
+import Model.Conto;
 public class Profilo {
     private String Nome;
     private String Cognome;
