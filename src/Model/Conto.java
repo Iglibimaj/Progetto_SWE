@@ -7,8 +7,8 @@ public class Conto {
     private float saldo;
     private String Cognome;
     private String Nome;
-    private String IBAN;
-    private String filiale;
+    private final String IBAN;
+    private final String filiale;
 
     public Conto(float saldo, String nome, String cognome, String IBAN, String filiale) {
         this.saldo = saldo;

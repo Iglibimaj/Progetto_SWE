@@ -1,4 +1,29 @@
 package DAO;
 
-public class Collegamento_database {
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+
+public final class Collegamento_database {
+    private Collegamento_database(){}
+
+    public static Connection apri() throws SQLException {
+        String password = System.getenv("PGPASSWORD");
+        if (password == null || password.isEmpty()) {
+            throw new IllegalStateException("Imposta la variabile d'ambiente PGPASSWORD.");
+        }
+
+        String host = variabileOPredefinito("PGHOST", "localhost");
+        String porta = variabileOPredefinito("PGPORT", "5432");
+        String database = variabileOPredefinito("PGDATABASE", "prove");
+        String utente = variabileOPredefinito("PGUSER", "postgres");
+        String url = "jdbc:postgresql://" + host + ":" + porta + "/" + database;
+
+        return DriverManager.getConnection(url, utente, password);
+    }
+
+    private static String variabileOPredefinito(String nome, String valorePredefinito) {
+        String valore = System.getenv(nome);
+        return valore == null || valore.isEmpty() ? valorePredefinito : valore;
+    }
 }
