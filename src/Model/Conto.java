@@ -1,61 +1,51 @@
 package Model;
 
-import java.time.LocalDateTime;
-import java.util.Objects;
-
 public class Conto {
     private float saldo;
-    private String Cognome;
-    private String Nome;
-    private final String IBAN;
+    private final String cognome;
+    private final String nome;
+    private final String iban;
     private final String filiale;
+    private final int idConto;
 
-    public Conto(float saldo, String nome, String cognome, String IBAN, String filiale) {
+    public Conto(float saldo, String nome, String cognome, String iban, String filiale,
+                 int idConto) {
         this.saldo = saldo;
-        this.Cognome=cognome;
-        this.Nome=nome;
-        this.IBAN = IBAN;
+        this.cognome = cognome;
+        this.nome = nome;
+        this.iban = iban;
         this.filiale = filiale;
+        this.idConto = idConto;
     }
 
     public float getSaldo() {
         return saldo;
     }
 
-    public void setCognome(String cognome) { Cognome = cognome; }
-
     public String getNome() {
-        return Nome;
+        return nome;
     }
 
-    public void setNome(String nome) {
-        Nome = nome;
+    public String getCognome() {
+        return cognome;
     }
 
-    public void setSaldo(float saldo) {
-        this.saldo = saldo;
+    public String getIBAN() {
+        return iban;
     }
 
-    public String getCognome(){ return Cognome; }
+    public String getFiliale() {
+        return filiale;
+    }
 
-    public String getIBAN(){return IBAN;}
+    public int getIdConto() {
+        return idConto;
+    }
 
-    public String getFiliale(){return filiale;}
-
-    public boolean addebita(Movimenti movimenti, Transazione transazione, float importo) {
-        Objects.requireNonNull(movimenti,"movimenti");
-        Objects.requireNonNull(transazione,"transazione");
-
-        if (importo <= 0) {
-            System.out.println("Valore per l'importo minore di zero");
-            return false;
-        } else if (importo > saldo) {
-            System.out.println("Valore per l'importo maggire del saldo attuale");
-            return false;
+    public void aggiornaSaldo(float saldo) {
+        if (!Float.isFinite(saldo) || saldo < 0) {
+            throw new IllegalArgumentException("Il saldo deve essere finito e non negativo.");
         }
-        saldo -= importo;
-        transazione.registra(LocalDateTime.now(),importo);
-        movimenti.aggiungi(transazione);
-        return true;
+        this.saldo = saldo;
     }
 }

@@ -1,4 +1,4 @@
-package DAO;
+package DatabaseManager;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -15,7 +15,7 @@ public final class Collegamento_database {
 
         String host = variabileOPredefinito("PGHOST", "localhost");
         String porta = variabileOPredefinito("PGPORT", "5432");
-        String database = variabileOPredefinito("PGDATABASE", "prove");
+        String database = variabileOPredefinito("PGDATABASE", "Progetto_SWE");
         String utente = variabileOPredefinito("PGUSER", "postgres");
         String url = "jdbc:postgresql://" + host + ":" + porta + "/" + database;
 
