@@ -1,12 +1,10 @@
-package DAO;
-
+package testDAO;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Optional;
-
-public final class PostgresContoDAO implements ContoDAO {
+public final class ContoDAO implements Interface_ContoDAO {
     private static final float SALDO_INIZIALE = 500.0f;
     private static final String IBAN_INIZIALE = "IT5690042723";
     private static final String FILIALE_INIZIALE = "Siena";

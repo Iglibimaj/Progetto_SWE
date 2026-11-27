@@ -1,4 +1,4 @@
-package Model;
+package testModel;
 import java.time.LocalDateTime;
 
 public interface Transazione {

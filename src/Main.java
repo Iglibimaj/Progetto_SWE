@@ -1,8 +1,8 @@
-import Model.Conto;
-import Model.Movimenti;
-import DAO.BancaRepository;
-import Controller.PagamentiController;
-import Controller.BancaController;
+import testModel.Conto;
+import testModel.Movimenti;
+import testDAO.BancaRepository;
+import testController.PagamentiController;
+import testController.BancaController;
 import View.MenuGUI;
 
 import java.sql.SQLException;

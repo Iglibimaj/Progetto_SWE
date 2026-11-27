@@ -1,9 +1,9 @@
-package Controller;
+package testController;
 
-import DAO.BancaRepository;
-import Model.Conto;
-import Model.Movimenti;
-import Model.Transazione;
+import testDAO.BancaRepository;
+import testModel.Conto;
+import testModel.Movimenti;
+import testModel.Transazione;
 
 import java.sql.SQLException;
 import java.util.Objects;

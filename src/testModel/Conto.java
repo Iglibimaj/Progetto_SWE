@@ -1,4 +1,4 @@
-package Model;
+package testModel;
 
 public class Conto {
     private float saldo;

@@ -1,10 +1,10 @@
-package DAO;
+package testDAO;
 
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Optional;
 
-public interface ContoDAO {
+public interface Interface_ContoDAO {
     Optional<DatiConto> trovaPerCliente(Connection connessione, int idCliente) throws SQLException;
 
     DatiConto crea(Connection connessione, int idCliente) throws SQLException;

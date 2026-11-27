@@ -1,6 +1,5 @@
-package Model;
+package testModel;
 
-import Model.Transazione;
 import java.time.LocalDateTime;
 
 public class Ricarica_Telefonica implements Transazione {

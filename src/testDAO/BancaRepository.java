@@ -1,9 +1,9 @@
-package DAO;
+package testDAO;
 
 import DatabaseManager.Collegamento_database;
-import Model.Conto;
-import Model.Movimenti;
-import Model.Transazione;
+import testModel.Conto;
+import testModel.Movimenti;
+import testModel.Transazione;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -13,36 +13,36 @@ import java.util.Optional;
 
 public final class BancaRepository {
     private final ConnectionProvider connessioni;
-    private final ClienteDAO clienteDAO;
-    private final ContoDAO contoDAO;
-    private final TransazioneDAO transazioneDAO;
+    private final Interface_ClienteDAO interfaceClienteDAO;
+    private final Interface_ContoDAO interfaceContoDAO;
+    private final Interface_TransazioneDAO interfaceTransazioneDAO;
 
     public BancaRepository() {
         this(Collegamento_database::apri,
-                new PostgresClienteDAO(),
-                new PostgresContoDAO(),
-                new PostgresTransazioneDAO());
+                new ClienteDAO(),
+                new ContoDAO(),
+                new TransazioneDAO());
     }
 
-    public BancaRepository(ConnectionProvider connessioni, ClienteDAO clienteDAO,
-                           ContoDAO contoDAO, TransazioneDAO transazioneDAO) {
+    public BancaRepository(ConnectionProvider connessioni, Interface_ClienteDAO interfaceClienteDAO,
+                           Interface_ContoDAO interfaceContoDAO, Interface_TransazioneDAO interfaceTransazioneDAO) {
         this.connessioni = Objects.requireNonNull(connessioni, "connessioni");
-        this.clienteDAO = Objects.requireNonNull(clienteDAO, "clienteDAO");
-        this.contoDAO = Objects.requireNonNull(contoDAO, "contoDAO");
-        this.transazioneDAO = Objects.requireNonNull(transazioneDAO, "transazioneDAO");
+        this.interfaceClienteDAO = Objects.requireNonNull(interfaceClienteDAO, "interfaceClienteDAO");
+        this.interfaceContoDAO = Objects.requireNonNull(interfaceContoDAO, "interfaceContoDAO");
+        this.interfaceTransazioneDAO = Objects.requireNonNull(interfaceTransazioneDAO, "interfaceTransazioneDAO");
     }
 
     public DatiAvvio caricaOCreaConto(String email, String cellulare) throws SQLException {
         try (Connection connessione = connessioni.apri()) {
             connessione.setAutoCommit(false);
             try {
-                ClienteDAO.DatiCliente cliente = clienteDAO.trovaOCrea(connessione, email, cellulare);
-                Optional<ContoDAO.DatiConto> contoEsistente = contoDAO.trovaPerCliente(connessione, cliente.idCliente());
-                ContoDAO.DatiConto datiConto = contoEsistente.isPresent() ? contoEsistente.get() : contoDAO.crea(connessione, cliente.idCliente());
+                Interface_ClienteDAO.DatiCliente cliente = interfaceClienteDAO.trovaOCrea(connessione, email, cellulare);
+                Optional<Interface_ContoDAO.DatiConto> contoEsistente = interfaceContoDAO.trovaPerCliente(connessione, cliente.idCliente());
+                Interface_ContoDAO.DatiConto datiConto = contoEsistente.isPresent() ? contoEsistente.get() : interfaceContoDAO.crea(connessione, cliente.idCliente());
 
                 Conto conto = new Conto(datiConto.saldo(), cliente.nome(), cliente.cognome(), datiConto.iban(), datiConto.filiale(), datiConto.idConto());
                 Movimenti movimenti = new Movimenti();
-                for (Transazione transazione : transazioneDAO.trovaPerConto(connessione, datiConto.idConto())) {
+                for (Transazione transazione : interfaceTransazioneDAO.trovaPerConto(connessione, datiConto.idConto())) {
                     movimenti.aggiungi(transazione);
                 }
                 connessione.commit();
@@ -60,9 +60,9 @@ public final class BancaRepository {
         try (Connection connessione = connessioni.apri()) {
             connessione.setAutoCommit(false);
             try {
-                Optional<Float> saldo = contoDAO.addebita(connessione, idConto, importo);
+                Optional<Float> saldo = interfaceContoDAO.addebita(connessione, idConto, importo);
                 if (saldo.isEmpty()) {
-                    if (!contoDAO.esiste(connessione, idConto)) {
+                    if (!interfaceContoDAO.esiste(connessione, idConto)) {
                         throw new SQLException("Il conto non esiste nel database.");
                     }
                     connessione.commit();
@@ -70,7 +70,7 @@ public final class BancaRepository {
                 }
 
                 LocalDateTime data = LocalDateTime.now();
-                transazioneDAO.inserisci(connessione, idConto, transazione, importo, data);
+                interfaceTransazioneDAO.inserisci(connessione, idConto, transazione, importo, data);
                 connessione.commit();
                 return Optional.of(new EsitoAddebito(saldo.get(), data));
             } catch (SQLException | RuntimeException errore) {

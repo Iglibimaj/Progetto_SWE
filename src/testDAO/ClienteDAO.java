@@ -1,11 +1,11 @@
-package DAO;
+package testDAO;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-public final class PostgresClienteDAO implements ClienteDAO {
+public final class ClienteDAO implements Interface_ClienteDAO {
     @Override
     public DatiCliente trovaOCrea(Connection connessione, String email, String cellulare)
             throws SQLException {

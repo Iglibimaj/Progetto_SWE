@@ -1,9 +1,9 @@
-package DAO;
+package testDAO;
 
-import Model.Transazione;
-import Model.Bonifico;
-import Model.Ricarica_Prepagata;
-import Model.Ricarica_Telefonica;
+import testModel.Transazione;
+import testModel.Bonifico;
+import testModel.Ricarica_Prepagata;
+import testModel.Ricarica_Telefonica;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class PostgresTransazioneDAO implements TransazioneDAO {
+public final class TransazioneDAO implements Interface_TransazioneDAO {
     @Override
     public List<Transazione> trovaPerConto(Connection connessione, int idConto) throws SQLException {
         String sql = "SELECT tipo, data, importo, nome_beneficiario, iban_dest, causale, "
