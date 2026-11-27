@@ -1,7 +1,10 @@
 package testDAO;
 
-import testModel.Bonifico;
-import testModel.Transazione;
+import DAO.ClienteDAO;
+import DAO.ContoDAO;
+import DAO.TransazioneDAO;
+import Model.Bonifico;
+import Model.Transazione;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Proxy;

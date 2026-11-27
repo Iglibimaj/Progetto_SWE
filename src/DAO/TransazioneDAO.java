@@ -1,9 +1,9 @@
-package testDAO;
+package DAO;
 
-import testModel.Transazione;
-import testModel.Bonifico;
-import testModel.Ricarica_Prepagata;
-import testModel.Ricarica_Telefonica;
+import Model.Transazione;
+import Model.Bonifico;
+import Model.Ricarica_Prepagata;
+import Model.Ricarica_Telefonica;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

@@ -1,10 +1,10 @@
 package View;
 
-import testController.PagamentiOperations;
-import testModel.Conto;
-import testModel.Movimenti;
-import testModel.Transazione;
-import testModel.Ricarica_Telefonica;
+import Controller.PagamentiOperations;
+import Model.Conto;
+import Model.Movimenti;
+import Model.Transazione;
+import Model.Ricarica_Telefonica;
 
 import javax.swing.BorderFactory;
 import javax.swing.JComboBox;

@@ -1,6 +1,6 @@
-package testController;
+package Controller;
 
-import testModel.Ricarica_Telefonica;
+import Model.Ricarica_Telefonica;
 
 public interface PagamentiOperations {
     boolean bonifico(String beneficiario, String iban, float importo, String causale);

@@ -1,5 +1,5 @@
-package testDAO;
-import testModel.Transazione;
+package DAO;
+import Model.Transazione;
 
 import java.sql.Connection;
 import java.sql.SQLException;

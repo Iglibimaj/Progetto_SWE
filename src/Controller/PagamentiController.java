@@ -1,10 +1,10 @@
-package testController;
+package Controller;
 
-import testModel.Conto;
-import testModel.Movimenti;
-import testModel.Bonifico;
-import testModel.Ricarica_Prepagata;
-import testModel.Ricarica_Telefonica;
+import Model.Conto;
+import Model.Movimenti;
+import Model.Bonifico;
+import Model.Ricarica_Prepagata;
+import Model.Ricarica_Telefonica;
 import java.util.Objects;
 
 public final class PagamentiController implements PagamentiOperations {

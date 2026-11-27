@@ -1,15 +1,17 @@
 package testController;
 
-import testDAO.BancaRepository;
-import testDAO.Interface_ClienteDAO;
-import testDAO.Interface_ContoDAO;
-import testDAO.Interface_TransazioneDAO;
-import testModel.Bonifico;
-import testModel.Conto;
-import testModel.Movimenti;
-import testModel.Ricarica_Prepagata;
-import testModel.Ricarica_Telefonica;
-import testModel.Transazione;
+import Controller.BancaController;
+import Controller.PagamentiController;
+import DAO.BancaRepository;
+import DAO.Interface_ClienteDAO;
+import DAO.Interface_ContoDAO;
+import DAO.Interface_TransazioneDAO;
+import Model.Bonifico;
+import Model.Conto;
+import Model.Movimenti;
+import Model.Ricarica_Prepagata;
+import Model.Ricarica_Telefonica;
+import Model.Transazione;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Proxy;

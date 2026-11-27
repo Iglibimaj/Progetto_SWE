@@ -1,31 +1,24 @@
-package testModel;
+package Model;
 
 import java.time.LocalDateTime;
 
-public class Bonifico implements Transazione {
-    private final String nome_beneficiario;
-    private final String IBAN_dest;
+public class Ricarica_Prepagata implements Transazione {
+    private int ID_carta;
+    private String nome_beneficiario;
     private float importo;
-    private final String casuale;
     private LocalDateTime data;
 
-    public Bonifico(String nome_beneficiario, String IBAN_dest, float importo, String casuale){
+    public Ricarica_Prepagata(int Id_carta, String nome_beneficiario, float importo){
+        this.ID_carta=Id_carta;
         this.nome_beneficiario=nome_beneficiario;
-        this.IBAN_dest =IBAN_dest;
         this.importo=importo;
-        this.casuale=casuale;
+    }
+    public int getIdCarta() {
+        return ID_carta;
     }
 
     public String getNomeBeneficiario() {
         return nome_beneficiario;
-    }
-
-    public String getIbanDestinatario() {
-        return IBAN_dest;
-    }
-
-    public String getCausale() {
-        return casuale;
     }
 
     @Override

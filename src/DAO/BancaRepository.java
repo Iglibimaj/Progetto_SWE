@@ -1,9 +1,9 @@
-package testDAO;
+package DAO;
 
 import DatabaseManager.Collegamento_database;
-import testModel.Conto;
-import testModel.Movimenti;
-import testModel.Transazione;
+import Model.Conto;
+import Model.Movimenti;
+import Model.Transazione;
 
 import java.sql.Connection;
 import java.sql.SQLException;
