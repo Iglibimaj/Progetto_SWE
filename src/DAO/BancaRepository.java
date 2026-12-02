@@ -18,7 +18,7 @@ public final class BancaRepository {
     private final Interface_TransazioneDAO interfaceTransazioneDAO;
 
     public BancaRepository() {
-        this(Collegamento_database::apri,
+        this(Collegamento_database.getInstance()::getConnection,
                 new ClienteDAO(),
                 new ContoDAO(),
                 new TransazioneDAO());

@@ -59,9 +59,10 @@ public class MenuGUI extends JFrame {
     private JPanel creaMenu(Conto conto, String email, String cellulare) {
         JPanel pannelloMenu = new JPanel(new BorderLayout());
         JTabbedPane schedeMenu = new JTabbedPane(SwingConstants.TOP);
+        Notifiche notifiche = new Notifiche();
         schedeMenu.addTab("Profilo", new Profilo(conto, email, cellulare));
-        schedeMenu.addTab("Finanziamenti", new RichiestaAppuntamento());
-        schedeMenu.addTab("Notifiche", new Notifiche());
+        schedeMenu.addTab("Finanziamenti", new RichiestaAppuntamento(notifiche));
+        schedeMenu.addTab("Notifiche", notifiche);
         pannelloMenu.add(schedeMenu, BorderLayout.CENTER);
         return pannelloMenu;
     }
@@ -70,7 +71,7 @@ public class MenuGUI extends JFrame {
         private static final DateTimeFormatter FORMATO_APPUNTAMENTO =
                 DateTimeFormatter.ofPattern("EEEE d MMMM yyyy 'alle' HH:mm", Locale.ITALIAN);
 
-        RichiestaAppuntamento() {
+        RichiestaAppuntamento(Notifiche notifiche) {
             setLayout(new GridLayout(0, 1, 12, 12));
             setBorder(BorderFactory.createEmptyBorder(32, 40, 32, 40));
 
@@ -96,6 +97,10 @@ public class MenuGUI extends JFrame {
                                 + ". Data proposta: " + data,
                         "Appuntamento proposto",
                         JOptionPane.INFORMATION_MESSAGE
+                );
+                notifiche.aggiungiNotifica(
+                        "Appuntamento richiesto: " + argomento.getSelectedItem()
+                                + " - " + data + "."
                 );
             });
             add(richiedi);
@@ -341,7 +346,7 @@ public class MenuGUI extends JFrame {
             setBorder(BorderFactory.createEmptyBorder(24, 32, 24, 32));
             add(new JLabel("Notifiche", JLabel.LEFT), BorderLayout.NORTH);
             notifiche.addElement(
-                    "Avviso banca: manutenzione ai bonifici il 02/12/2026 dalle 20:00 alle 23:59."
+                    "Avviso banca: manutenzione ai bonifici il 2/12/2026 dalle 20:00 alle 23:59."
             );
             notifiche.addElement(
                     "Promemoria: verifica i limiti disponibili prima di effettuare un bonifico."
