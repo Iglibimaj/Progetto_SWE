@@ -46,7 +46,7 @@ public final class BancaRepository {
                     movimenti.aggiungi(transazione);
                 }
                 connessione.commit();
-                return new DatiAvvio(conto, movimenti);
+                return new DatiAvvio(conto, movimenti, email, cellulare);
             } catch (SQLException | RuntimeException errore) {
                 connessione.rollback();
                 throw errore;
@@ -88,6 +88,6 @@ public final class BancaRepository {
     public record EsitoAddebito(float saldo, LocalDateTime data) {
     }
 
-    public record DatiAvvio(Conto conto, Movimenti movimenti) {
+    public record DatiAvvio(Conto conto, Movimenti movimenti, String email, String cellulare) {
     }
 }

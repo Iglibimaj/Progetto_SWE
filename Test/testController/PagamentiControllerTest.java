@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Proxy;
 import java.sql.Connection;
+import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -24,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class PagamentiControllerTest {
     @Test
-    void esegueBonifico() {
+    void verificaBonifico() {
         Fixture fixture = new Fixture();
 
         assertTrue(fixture.controller.bonifico("Ada", "IT00DEST", 25.0f, "Affitto"));
@@ -39,7 +40,7 @@ class PagamentiControllerTest {
     }
 
     @Test
-    void esegueRicaricaPrepagata() {
+    void verificaRicaricaPrepagata() {
         Fixture fixture = new Fixture();
 
         assertTrue(fixture.controller.ricaricaPrepagata(1234, "Mario", 10));
@@ -53,7 +54,7 @@ class PagamentiControllerTest {
     }
 
     @Test
-    void esegueRicaricaTelefonica() {
+    void verificaRicaricaTelefonica() {
         Fixture fixture = new Fixture();
 
         assertTrue(fixture.controller.ricaricaTelefonica(
@@ -68,19 +69,54 @@ class PagamentiControllerTest {
     }
 
     @Test
-    void rifiutaPagamentoConSaldoInsufficiente() {
+    void verificaSaldoSufficiente() {
         Fixture fixture = new Fixture();
         assertFalse(fixture.controller.bonifico("Ada", "IT00DEST", 600, "Importo alto"));
         assertEquals(500, fixture.conto.getSaldo());
         assertTrue(fixture.movimenti.getLista().isEmpty());
     }
 
+    @Test
+    void rifiutaImportiNonValidi() {
+        Fixture fixture = new Fixture();
+
+        for (float importo : new float[]{0.0f, -1.0f, Float.NaN,
+                Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY}) {
+            assertThrows(IllegalArgumentException.class,
+                    () -> fixture.controller.bonifico(
+                            "Ada", "IT00DEST", importo, "Causale"));
+        }
+
+        assertEquals(500.0f, fixture.conto.getSaldo());
+        assertTrue(fixture.movimenti.getLista().isEmpty());
+        assertEquals(0, fixture.inserimentiTransazione);
+    }
+
+    @Test
+    void erroreDatabase() {
+        Fixture fixture = new Fixture(true);
+        IllegalStateException errore = assertThrows(IllegalStateException.class,
+                () -> fixture.controller.bonifico("Ada", "IT00DEST", 25.0f, "Affitto"));
+        assertTrue(errore.getMessage().contains("database"));
+        assertEquals(500.0f, fixture.conto.getSaldo());
+        assertTrue(fixture.movimenti.getLista().isEmpty());
+        assertEquals(1, fixture.rollback);
+    }
+
     private static final class Fixture {
         private final Conto conto = new Conto(500, "Ada", "Rossi", "IT00CONTO", "Roma", 3);
         private final Movimenti movimenti = new Movimenti();
         private final PagamentiController controller;
+        private final boolean erroreInserimento;
+        private int inserimentiTransazione;
+        private int rollback;
 
         private Fixture() {
+            this(false);
+        }
+
+        private Fixture(boolean erroreInserimento) {
+            this.erroreInserimento = erroreInserimento;
             Interface_ContoDAO conti = new Interface_ContoDAO() {
                 @Override
                 public Optional<DatiConto> trovaPerCliente(Connection connessione, int idCliente) {
@@ -97,9 +133,7 @@ class PagamentiControllerTest {
                     if (importo > conto.getSaldo()) {
                         return Optional.empty();
                     }
-                    float saldo = conto.getSaldo() - importo;
-                    conto.aggiornaSaldo(saldo);
-                    return Optional.of(saldo);
+                    return Optional.of(conto.getSaldo() - importo);
                 }
 
                 @Override
@@ -118,8 +152,12 @@ class PagamentiControllerTest {
 
                 @Override
                 public void inserisci(Connection connessione, int idConto,
-                                      Transazione transazione, float importo,
-                                      LocalDateTime data) {
+                                      Transazione transazione, float importo, LocalDateTime data)
+                        throws SQLException {
+                    inserimentiTransazione++;
+                    if (Fixture.this.erroreInserimento) {
+                        throw new SQLException("Errore simulato.");
+                    }
                 }
             };
 
@@ -127,9 +165,12 @@ class PagamentiControllerTest {
                     Connection.class.getClassLoader(),
                     new Class<?>[]{Connection.class},
                     (proxy, method, args) -> {
+                        if (method.getName().equals("rollback")) {
+                            rollback++;
+                            return null;
+                        }
                         if (method.getName().equals("close")
                                 || method.getName().equals("commit")
-                                || method.getName().equals("rollback")
                                 || method.getName().equals("setAutoCommit")) {
                             return null;
                         }

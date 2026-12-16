@@ -12,12 +12,16 @@ public class Main {
         BancaController BancaController = new BancaController(new BancaRepository());
         Conto conto;
         Movimenti movimenti;
+        String email = "igli.bimaj@edu.unifi.it";
+        String cellulare = "3331234567";
         try {
             BancaRepository.DatiAvvio dati = BancaController.caricaOCreaConto(
-                    "igli.bimaj@edu.unifi.it", "3331234567"
+                    email, cellulare
             );
             conto = dati.conto();
             movimenti = dati.movimenti();
+            email = dati.email();
+            cellulare = dati.cellulare();
         } catch (SQLException | IllegalStateException errore) {
             javax.swing.JOptionPane.showMessageDialog(
                     null,
@@ -32,9 +36,11 @@ public class Main {
 
         PagamentiController pagamentiController =
                 new PagamentiController(BancaController, conto, movimenti);
+        String emailCaricata = email;
+        String cellulareCaricato = cellulare;
         javax.swing.SwingUtilities.invokeLater(() ->
                 new MenuGUI(
-                        conto, movimenti, "igli.bimaj@edu.unifi.it", "3331234567",
+                        conto, movimenti, emailCaricata, cellulareCaricato,
                         pagamentiController
                 ).setVisible(true)
         );
