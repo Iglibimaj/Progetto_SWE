@@ -21,6 +21,14 @@ public final class BancaController {
         return repository.caricaOCreaConto(email, cellulare);
     }
 
+    public Optional<BancaRepository.DatiAvvio> autentica(String email, String password)
+            throws SQLException {
+        if (email == null || email.isBlank() || password == null || password.isEmpty()) {
+            return Optional.empty();
+        }
+        return repository.autentica(email.trim(), password);
+    }
+
     public boolean eseguiPagamento(Conto conto, Movimenti movimenti, Transazione transazione, float importo) {
         Objects.requireNonNull(conto, "conto");
         Objects.requireNonNull(movimenti, "movimenti");

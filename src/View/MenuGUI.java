@@ -1,6 +1,9 @@
 package View;
 
+import Controller.BancaController;
+import Controller.PagamentiController;
 import Controller.PagamentiOperations;
+import DAO.BancaRepository;
 import Model.Conto;
 import Model.Movimenti;
 import Model.Transazione;
@@ -8,13 +11,14 @@ import Model.Ricarica_Telefonica;
 
 import javax.swing.BorderFactory;
 import javax.swing.JComboBox;
-import javax.swing.DefaultListModel;
 import javax.swing.JButton;
+import javax.swing.DefaultListModel;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JPasswordField;
 import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
 import javax.swing.JTable;
@@ -28,15 +32,30 @@ import javax.swing.text.DocumentFilter;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.GridBagLayout;
 import java.awt.GridLayout;
+import java.awt.GridBagConstraints;
+import java.awt.Insets;
+import java.sql.SQLException;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
+import java.util.Optional;
 
 public class MenuGUI extends JFrame {
+    public MenuGUI(BancaController bancaController) {
+        super("Brio-Pay - Accesso");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setMinimumSize(new Dimension(520, 320));
+        setSize(520, 320);
+        setLocationRelativeTo(null);
+        setContentPane(creaAccesso(bancaController));
+    }
+
     public MenuGUI(Conto conto, Movimenti movimenti, String email, String cellulare,
                    PagamentiOperations pagamentiListener) {
         super("Brio-Pay");
@@ -45,6 +64,81 @@ public class MenuGUI extends JFrame {
         setSize(900, 600);
         setLocationRelativeTo(null);
 
+        mostraMenu(conto, movimenti, email, cellulare, pagamentiListener);
+    }
+
+    private JPanel creaAccesso(BancaController bancaController) {
+        JPanel accesso = new JPanel(new GridBagLayout());
+        JTextField email = new JTextField();
+        JPasswordField password = new JPasswordField();
+
+        JButton accedi = new JButton("Accedi");
+        accedi.addActionListener(event -> {
+            String passwordInserita = new String(password.getPassword());
+            try {
+                Optional<BancaRepository.DatiAvvio> risultato =
+                        bancaController.autentica(email.getText().trim(), passwordInserita);
+                if (risultato.isEmpty()) {
+                    JOptionPane.showMessageDialog(
+                            this, "Email o password non corretti.",
+                            "Accesso non riuscito", JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+
+                BancaRepository.DatiAvvio dati = risultato.get();
+                PagamentiController pagamenti = new PagamentiController(
+                        bancaController, dati.conto(), dati.movimenti());
+                mostraMenu(dati.conto(), dati.movimenti(), dati.email(), dati.cellulare(), pagamenti);
+                setTitle("Brio-Pay");
+                setMinimumSize(new Dimension(560, 360));
+                setSize(900, 600);
+                setLocationRelativeTo(null);
+            } catch (SQLException | IllegalStateException errore) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Impossibile accedere: " + errore.getMessage()
+                                + "\nVerifica la connessione al database e le credenziali.",
+                        "Errore di accesso", JOptionPane.ERROR_MESSAGE);
+            } finally {
+                password.setText("");
+            }
+        });
+
+        email.setPreferredSize(new Dimension(280, 32));
+        password.setPreferredSize(new Dimension(280, 32));
+        JPanel campi = new JPanel(new GridBagLayout());
+        aggiungiRigaAccesso(campi, "Email", email, 0);
+        aggiungiRigaAccesso(campi, "Password", password, 1);
+        JPanel contenitore = new JPanel(new BorderLayout(0, 16));
+        contenitore.setBorder(BorderFactory.createEmptyBorder(32, 52, 32, 52));
+        contenitore.add(campi, BorderLayout.CENTER);
+        JPanel pulsante = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        pulsante.add(accedi);
+        contenitore.add(pulsante, BorderLayout.SOUTH);
+        accesso.add(contenitore);
+        return accesso;
+    }
+
+    private void aggiungiRigaAccesso(JPanel pannello, String etichetta,
+                                     JTextField campo, int riga) {
+        GridBagConstraints vincoliEtichetta = new GridBagConstraints();
+        vincoliEtichetta.gridx = 0;
+        vincoliEtichetta.gridy = riga;
+        vincoliEtichetta.anchor = GridBagConstraints.LINE_START;
+        vincoliEtichetta.insets = new Insets(0, 0, 14, 16);
+        pannello.add(new JLabel(etichetta), vincoliEtichetta);
+
+        GridBagConstraints vincoliCampo = new GridBagConstraints();
+        vincoliCampo.gridx = 1;
+        vincoliCampo.gridy = riga;
+        vincoliCampo.fill = GridBagConstraints.HORIZONTAL;
+        vincoliCampo.weightx = 1;
+        vincoliCampo.insets = new Insets(0, 0, 14, 0);
+        pannello.add(campo, vincoliCampo);
+    }
+
+    private void mostraMenu(Conto conto, Movimenti movimenti, String email, String cellulare,
+                            PagamentiOperations pagamentiListener) {
         HomePanel home = new HomePanel(conto, movimenti);
         JTabbedPane schedePrincipali = new JTabbedPane(SwingConstants.TOP);
         schedePrincipali.addTab("Home", home);
@@ -54,6 +148,8 @@ public class MenuGUI extends JFrame {
                 new PagamentiPanel(pagamentiListener, home::aggiorna)
         );
         setContentPane(schedePrincipali);
+        revalidate();
+        repaint();
     }
 
     private JPanel creaMenu(Conto conto, String email, String cellulare) {

@@ -6,6 +6,8 @@ import Model.Movimenti;
 import Model.Transazione;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.Objects;
@@ -52,6 +54,25 @@ public final class BancaRepository {
                 throw errore;
             }
         }
+    }
+
+    public Optional<DatiAvvio> autentica(String email, String password) throws SQLException {
+        String cellulare;
+        try (Connection connessione = connessioni.apri();
+             PreparedStatement cerca = connessione.prepareStatement(
+                     "SELECT c.cellulare FROM clienti c "
+                             + "JOIN credenziali cred USING (id_cliente) "
+                             + "WHERE c.email = ? AND cred.password = ?")) {
+            cerca.setString(1, email);
+            cerca.setString(2, password);
+            try (ResultSet risultato = cerca.executeQuery()) {
+                if (!risultato.next()) {
+                    return Optional.empty();
+                }
+                cellulare = risultato.getString("cellulare");
+            }
+        }
+        return Optional.of(caricaOCreaConto(email, cellulare));
     }
 
     public Optional<EsitoAddebito> registraAddebito(
