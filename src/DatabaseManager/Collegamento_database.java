@@ -13,10 +13,6 @@ public final class Collegamento_database {
         return ISTANZA;
     }
 
-    public static Connection apri() throws SQLException {
-        return ISTANZA.getConnection();
-    }
-
     public Connection getConnection() throws SQLException {
         String password = System.getenv("PGPASSWORD");
         if (password == null || password.isEmpty()) {
